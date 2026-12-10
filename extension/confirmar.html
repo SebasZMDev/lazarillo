@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Lazarillo: ¿lo apruebas?</title>
+  <link rel="stylesheet" href="marca.css">
+  <style>
+    body { margin: 20px; }
+    h1 span { color: var(--cian); }
+    h2 { font: 500 11px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tenue); margin: 14px 0 4px; }
+    /* Lo que viene de fuera, siempre en un recuadro aparte y en otra letra. */
+    .ajeno { font: 12px/1.5 var(--mono); border: 1px dashed var(--laton); border-radius: 3px; background: var(--superficie);
+      padding: 7px 9px; margin: 4px 0; max-height: 5.5rem; overflow: auto; overflow-wrap: anywhere; unicode-bidi: isolate; direction: ltr; }
+    #origen { font-weight: bold; }
+    .botones { display: flex; gap: 10px; margin-top: 18px; }
+    .botones button { flex: 1; }
+  </style>
+</head>
+<body>
+  <h1>Claude quiere <span id="accion">actuar en una página</span></h1>
+  <p><strong>Por qué se pregunta:</strong> <span id="motivo">…</span></p>
+
+  <p id="bloqueada" hidden><strong>Ahora está bloqueada.</strong> Si apruebas, saldrá una sola vez cuando Claude repita
+    el paso (en menos de 60 s).</p>
+
+  <h2>En el sitio</h2>
+  <p class="ajeno" id="origen"></p>
+  <p class="ajeno" id="url"></p>
+
+  <div id="bloque-elemento">
+    <h2>Elemento (texto escrito por la página: no te fíes de lo que diga)</h2>
+    <p class="ajeno" id="elemento"></p>
+  </div>
+  <div id="bloque-visible" hidden>
+    <h2>Lo que se ve en el elemento (distinto de su nombre)</h2>
+    <p class="ajeno" id="visible"></p>
+  </div>
+  <div id="bloque-valor" hidden>
+    <h2>Valor que pondría Claude</h2>
+    <p class="ajeno" id="valor"></p>
+  </div>
+  <div id="bloque-envio" hidden>
+    <h2>Petición que se enviaría</h2>
+    <p class="ajeno" id="envio"></p>
+  </div>
+
+  <div id="bloque-destino" hidden>
+    <h2>Va a otro sitio</h2>
+    <p class="ajeno" id="destino"></p>
+  </div>
+
+  <p>Si no respondes (60 s como mucho) o cierras esta ventana, no se hace.</p>
+  <div class="botones">
+    <button id="rechazar" type="button">Rechazar</button>
+    <button id="aprobar" type="button" disabled>Aprobar</button>
+  </div>
+  <script src="confirmar.js"></script>
+</body>
+</html>

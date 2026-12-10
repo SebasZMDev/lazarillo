@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Lazarillo: opciones</title>
+  <link rel="stylesheet" href="marca.css">
+  <style>
+    body { max-width: 34rem; margin: 32px auto; padding: 0 20px; }
+    h2 { font-size: 20px; margin: 28px 0 6px; padding-top: 16px; border-top: 1px solid var(--linea); }
+    #estado { font-family: var(--mono); font-weight: 500; color: var(--cian); }
+    footer { margin-top: 32px; text-align: right; }
+  </style>
+</head>
+<body>
+  <h1>Lazarillo</h1>
+  <p class="etiqueta">Your night guide to the web</p>
+  <p>Pega la clave de emparejamiento. La muestra el comando <code>lector-web.exe clave</code>.</p>
+  <form id="formulario">
+    <label for="clave">Clave</label>
+    <input id="clave" type="password" autocomplete="off" spellcheck="false">
+    <button>Guardar</button>
+  </form>
+  <p>Estado: <strong id="estado">…</strong></p>
+  <h2>Sitios sin confirmación</h2>
+  <p>Antes de pagar, enviar o borrar, la extensión pregunta. En estos sitios <strong>no preguntará</strong>:
+    úsalo solo en entornos de prueba. Un nombre de host exacto por línea (p. ej. <code>qa.empresa.com</code>);
+    no incluye subdominios.</p>
+  <form id="sitios">
+    <label for="dominios">Dominios</label>
+    <textarea id="dominios" rows="4" autocomplete="off" spellcheck="false"></textarea>
+    <button>Guardar lista</button>
+    <p id="aviso" role="status"></p>
+  </form>
+  <footer><img src="monograma-zm.svg" alt="ZM" width="44"></footer>
+  <script type="module" src="opciones.js"></script>
+</body>
+</html>

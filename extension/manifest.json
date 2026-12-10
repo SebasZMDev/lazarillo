@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Lazarillo",
+  "version": "0.1.0",
+  "description": "Deja que Lazarillo (lector-web) maneje una pestaña de trabajo de tu Chrome.",
+  "minimum_chrome_version": "121",
+  "permissions": ["debugger", "tabs", "storage", "alarms", "downloads"],
+  "background": { "service_worker": "fondo.js", "type": "module" },
+  "options_page": "opciones.html",
+  "icons": { "16": "iconos/luna-16.png", "32": "iconos/luna-32.png", "160": "iconos/luna-160.png" },
+  "action": {
+    "default_title": "Lazarillo: opciones",
+    "default_icon": { "16": "iconos/luna-16.png", "32": "iconos/luna-32.png" }
+  }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Formulario de prueba</title></head>
+<body>
+  <h1>Formulario de prueba</h1>
+  <form id="f">
+    <label>Nombre <input name="nombre"></label>
+    <label>Contraseña <input name="clave" type="password"></label>
+    <label>Color <select name="color"><option>Rojo</option><option>Azul</option></select></label>
+    <label><input name="acepto" type="checkbox"> Acepto las condiciones</label>
+    <button>Enviar</button>
+  </form>
+  <p id="resultado">Sin enviar</p>
+
+  <button type="button" id="aviso">Mostrar aviso</button>
+  <button type="button" id="borrar">Borrar todo</button>
+  <button type="button" id="tarde">Cargar despacio</button>
+  <p id="estado">Nada borrado</p>
+  <p><a href="tienda.html">Ir a la tienda</a></p>
+
+  <script>
+    const decir = (id, texto) => { document.getElementById(id).textContent = texto; };
+    document.getElementById('f').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(e.target);
+      decir('resultado', `Enviado: ${d.get('nombre')}, ${d.get('color')}${d.get('acepto') ? ', aceptado' : ''}`);
+    });
+    document.getElementById('aviso').onclick = () => { alert('Hola'); decir('estado', 'Aviso mostrado'); };
+    document.getElementById('borrar').onclick = () => {
+      decir('estado', confirm('¿Borrar todo?') ? 'Todo borrado' : 'Borrado cancelado');
+    };
+    document.getElementById('tarde').onclick = () => setTimeout(() => decir('estado', 'Carga lista'), 2000);
+  </script>
+</body>
+</html>

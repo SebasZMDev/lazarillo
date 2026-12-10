@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Enlaces de prueba</title></head>
+<body>
+  <h1>Enlaces de prueba</h1>
+  <a id="nueva" href="tienda.html" target="_blank">Abrir tienda en otra pestaña</a>
+  <button type="button" id="popup">Abrir con window.open</button>
+  <button type="button" id="del">Quitar elemento</button>
+  <p id="estado">Sin acciones</p>
+  <script>
+    let enviados = 0, bloqueados = 0;
+    const pintar = () => document.getElementById('estado').textContent =
+      'DELETE llegaron al servidor: ' + enviados + ' · bloqueados: ' + bloqueados;
+    document.getElementById('popup').onclick = () => window.open('formulario.html');
+    document.getElementById('del').onclick = () => {
+      fetch('/item/1', {method: 'DELETE'})
+        .then(() => { enviados++; pintar(); })
+        .catch(() => { bloqueados++; pintar(); });
+    };
+  </script>
+</body>
+</html>

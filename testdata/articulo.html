@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Guía de goroutines | Blog de Go</title>
+</head>
+<body>
+  <nav class="menu">
+    <a href="/">Inicio</a> <a href="/blog">Blog</a> <a href="/cursos">Cursos</a>
+    <a href="/eventos">Eventos</a> <a href="/comunidad">Comunidad</a> <a href="/tienda">Tienda</a>
+    <a href="/empleos">Empleos</a> <a href="/contacto">Contacto</a> <a href="/ayuda">Ayuda</a>
+    <a href="/login">Ingresar</a>
+  </nav>
+  <article>
+    <h1>Guía de goroutines</h1>
+    <p>Una goroutine es una función que se ejecuta de forma concurrente con otras funciones.
+       Se crea anteponiendo la palabra clave go a una llamada, y el runtime de Go se encarga
+       de repartirla entre los hilos del sistema operativo sin que tengas que administrarlos.</p>
+    <p>Para comunicar goroutines se usan los <a href="/docs/canales">canales</a>, que permiten
+       enviar y recibir valores de forma segura. La idea central es compartir memoria
+       comunicándose, en lugar de comunicarse compartiendo memoria.</p>
+    <p>Cuando varias goroutines terminan su trabajo, un sync.WaitGroup permite esperar a que
+       todas acaben antes de continuar, y un context.Context permite cancelarlas a tiempo
+       cuando la operación ya no hace falta.</p>
+  </article>
+  <footer>© 2026 Sitio · Términos · Privacidad</footer>
+</body>
+</html>

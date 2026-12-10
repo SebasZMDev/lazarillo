@@ -1,0 +1,49 @@
+/* Marca ZM para las páginas de la extensión. Sin fuentes de internet: la ventana
+   de confirmación no debe pedir nada fuera. Si no están instaladas, se usan las
+   del sistema. */
+:root {
+  --fondo: #0B0B0C;
+  --superficie: #131517;
+  --elevada: #1B1E21;
+  --linea: #2A2F34;
+  --texto: #EDE6D3;
+  --tenue: #9AA0A6;
+  --cian: #5BA3AE;
+  --laton: #B8924A;
+  --titulo: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --cuerpo: "Inter", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --fondo: #EFE7D2; --superficie: #F6F0DF; --elevada: #FBF7EA; --linea: #D6CCB1;
+    --texto: #14130F; --tenue: #5E5A4D; --cian: #2F7480; --laton: #8F6B2A;
+    color-scheme: light;
+  }
+}
+
+body { background: var(--fondo); color: var(--texto); font: 14px/1.5 var(--cuerpo); }
+h1, h2 { font-family: var(--titulo); font-weight: 600; letter-spacing: -.01em; }
+h1 { font-size: 28px; line-height: 1.15; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--laton); }
+p { margin: 6px 0; }
+code { font-family: var(--mono); color: var(--laton); }
+
+/* Etiqueta pequeña, como la de un disco. */
+.etiqueta, label {
+  display: block; font: 500 11px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--tenue); margin: 14px 0 4px;
+}
+
+button {
+  font: 500 14px var(--cuerpo); color: var(--texto); background: var(--elevada); border: 1px solid var(--linea);
+  border-radius: 6px; padding: 10px 16px; cursor: pointer; transition: border-color .2s, color .2s;
+}
+button:hover:enabled { border-color: var(--cian); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--cian); outline-offset: 2px; }
+
+input, textarea {
+  width: 100%; box-sizing: border-box; font: 13px var(--mono); color: var(--texto); background: var(--superficie);
+  border: 1px solid var(--linea); border-radius: 6px; padding: 9px 10px; margin: 0 0 8px;
+}

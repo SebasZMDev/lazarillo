@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Tienda de prueba</title></head>
+<body>
+  <h1>Tienda de prueba</h1>
+  <nav><a href="#ofertas">Ofertas</a> <a>sin destino</a></nav>
+
+  <label for="q">Buscar producto</label>
+  <input id="q" type="search">
+  <label>Clave <input id="clave" type="password" value="secreto-inicial"></label>
+  <label>Talla
+    <select id="talla"><option value="s">Pequeña</option><option value="m">Mediana</option></select>
+  </label>
+  <div id="nota" contenteditable="true" aria-label="Nota para el vendedor"></div>
+
+  <ul>
+    <li>Taza azul <button id="a1">Agregar</button></li>
+    <li>Taza roja <button id="a2">Agregar</button></li>
+  </ul>
+  <button id="pago">Ir a pagar</button>
+  <button disabled>Agotado</button>
+  <button style="display:none">Oculto</button>
+  <button style="visibility:hidden">Invisible</button>
+  <button style="position:absolute; left:-9999px">Fuera</button>
+  <input type="hidden" name="token" value="xyz">
+
+  <p id="estado">Carrito vacío</p>
+
+  <div style="height:2000px"></div>
+  <button id="abajo">Al final</button>
+</body>
+</html>
