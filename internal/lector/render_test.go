@@ -256,3 +256,35 @@ func TestRenderizar_JSOcupadoAntesDeCargar(t *testing.T) {
 		t.Errorf("err = %v, quería un mensaje que hable de bloqueo y no de 20s", err)
 	}
 }
+
+func TestRenderizar_TrasUnCuelgueSeTiraElChrome(t *testing.T) {
+	// Una página que dejó el navegador ocupado no debe seguir estorbando después.
+	necesitaChrome(t)
+	srv := servidor(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if r.URL.Path == "/bucle" {
+			w.Write([]byte(`<html><body><p>hola</p><script>while (true) {}</script></body></html>`))
+			return
+		}
+		w.Write([]byte(`<html><body><p>` + strings.Repeat(textoLargo, 10) + `</p></body></html>`))
+	})
+	r := NuevoRenderizador()
+	r.timeoutTotal = 6 * time.Second
+	defer r.Cerrar()
+
+	_, err := r.Renderizar(context.Background(), srv.URL+"/bucle")
+	if err == nil || !strings.Contains(err.Error(), "navegar") {
+		t.Fatalf("err = %v, quería error que sugiera navegar", err)
+	}
+	r.mu.Lock()
+	quedo := r.navegador != nil
+	r.mu.Unlock()
+	if quedo {
+		t.Error("el Chrome que se colgó debía descartarse")
+	}
+
+	r.timeoutTotal = 30 * time.Second
+	if _, err := r.Renderizar(context.Background(), srv.URL+"/normal"); err != nil {
+		t.Fatalf("la lectura siguiente debía funcionar: %v", err)
+	}
+}

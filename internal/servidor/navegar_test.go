@@ -299,3 +299,39 @@ func TestCapturaDevuelveImagen(t *testing.T) {
 		t.Errorf("imagen = %#v", res.Content[1])
 	}
 }
+
+func TestFiltrarBloques(t *testing.T) {
+	md := "# Álbum\n\nTrack 1 - Alfa\n\nHistoria del grupo\n\ntrack 2 - Beta"
+	sal, hallados, total := filtrarBloques(md, "TRACK")
+	if hallados != 2 || total != 4 || sal != "Track 1 - Alfa\n\ntrack 2 - Beta" {
+		t.Errorf("sal=%q hallados=%d total=%d", sal, hallados, total)
+	}
+	if _, h, _ := filtrarBloques(md, "zzz"); h != 0 {
+		t.Errorf("no debía hallar nada, halló %d", h)
+	}
+}
+
+func TestTextoConFiltro(t *testing.T) {
+	html := "<html><body><article><p>Track 1 - Alfa, un tema largo para que cuente como contenido principal.</p>" +
+		"<p>Historia del grupo y su discografía completa en muchos años de trabajo.</p></article></body></html>"
+	trozo, nota := textoDePagina(html, "https://x.test/", 0, "track")
+	if !strings.Contains(trozo, "Alfa") || strings.Contains(trozo, "Historia") {
+		t.Errorf("trozo = %q", trozo)
+	}
+	if !strings.Contains(nota, "solo 1 de") {
+		t.Errorf("nota = %q", nota)
+	}
+	trozo, nota = textoDePagina(html, "https://x.test/", 0, "inexistente")
+	if trozo != "" || !strings.Contains(nota, "ningún bloque") {
+		t.Errorf("trozo=%q nota=%q", trozo, nota)
+	}
+}
+
+func TestCerrarSoloAlFinal(t *testing.T) {
+	if err := validarPasos([]puente.Paso{{Accion: "ver"}, {Accion: "cerrar"}}); err != nil {
+		t.Errorf("cerrar al final debía valer: %v", err)
+	}
+	if err := validarPasos([]puente.Paso{{Accion: "cerrar"}, {Accion: "ver"}}); err == nil {
+		t.Error("cerrar a mitad del lote debía rechazarse")
+	}
+}

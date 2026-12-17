@@ -37,6 +37,7 @@ function montar({ lw = {}, url = 'http://sitio.test/', alEnviar, responder = {} 
     info: async () => ({ url, title: 'Sitio' }),
     activar: async () => {},
     soltar: () => {},
+    cerrar: async () => { ordenes.push(['cerrar']); },
   };
   const correr = async (pasos, control = new AbortController(), extra = {}) => {
     const avances = [];
@@ -520,4 +521,21 @@ test('tras un clic avisa qué POST salieron, sin bloquearlos', async () => {
   assert.match(r.resultados[0].salida, /POST sitio\.test\/api\/guardar/);
   assert.doesNotMatch(r.resultados[0].salida, /secreto/);
   assert.deepEqual(resueltas, ['Fetch.continueRequest']);
+});
+
+test('cerrar pausa los medios y cierra la pestaña', async () => {
+  const { correr, ordenes } = montar();
+  const r = await correr([{ accion: 'cerrar' }]);
+  assert.ok(r.resultados[0].ok, r.resultados[0].error);
+  const pausa = ordenes.find(([m, p]) => m === 'Runtime.evaluate' && /pause\(\)/.test(p?.expression || ''));
+  assert.ok(pausa, 'se pausan los medios');
+  assert.equal(ordenes.at(-1)[0], 'cerrar', 'la pestaña se cierra al final');
+});
+
+test('cerrar cierra aunque la página no deje pausar', async () => {
+  const { correr, ordenes } = montar({ url: 'about:blank' });
+  const r = await correr([{ accion: 'cerrar' }]);
+  assert.ok(r.resultados[0].ok, r.resultados[0].error);
+  assert.match(r.resultados[0].salida, /no se pudo pausar/);
+  assert.equal(ordenes.at(-1)[0], 'cerrar');
 });

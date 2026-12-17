@@ -28,6 +28,7 @@ function chromeFalso() {
         return t;
       },
       update: async () => {},
+      remove: async (id) => { abiertas.delete(id); },
     },
     debugger: {
       attach: async () => {},
@@ -142,4 +143,20 @@ test('al activar, restaura la ventana minimizada (si no, la pestaña no tiene ta
   await tab.activar();
   await tab.activar();
   assert.deepEqual(cambios, [[9, { state: 'normal' }]]);
+});
+
+test('cerrar quita la pestaña sin cancelar el pedido que salió bien', async () => {
+  const chrome = chromeFalso();
+  const orig = chrome.tabs.remove;
+  // Al cerrar, Chrome avisa de la desconexión: debe llegar con el pedido ya soltado.
+  chrome.tabs.remove = async (id) => {
+    await orig(id);
+    chrome.debugger.onDetach.lanzar({ tabId: id }, 'target_closed');
+  };
+  const p = crearPestanas(chrome);
+  let aborto = '';
+  const tab = await p.tomar('a', { paraAbrir: false, abortar: (m) => { aborto = m; } });
+  await tab.cerrar();
+  assert.equal(chrome.abiertas.has(1), false, 'la pestaña se cerró');
+  assert.equal(aborto, '', 'el pedido no se canceló');
 });

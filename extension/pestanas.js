@@ -143,6 +143,12 @@ export function crearPestanas(chrome) {
       },
       // Solo si sigue siendo suya: otro pedido pudo tomarla después.
       soltar: () => { if (estado.abortar === abortar) estado.abortar = null; },
+      // Cierra la pestaña de trabajo. Antes se suelta el pedido: al cerrarla, Chrome
+      // avisa de que se soltó la depuración y eso cancelaría un pedido que salió bien.
+      cerrar: async () => {
+        if (estado.abortar === abortar) estado.abortar = null;
+        await chrome.tabs.remove(tabId);
+      },
     };
   }
 

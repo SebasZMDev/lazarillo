@@ -533,6 +533,22 @@ export async function ejecutarLote(pedido, { senal, abortar, avanzar, vence }, {
     async tecla(paso) {
       return { salida: await actuar(() => pulsar(paso)) };
     },
+    // Pausa y silencia el audio y el video, y cierra la pestaña de trabajo (la
+    // siguiente acción abrirá otra). Sin esto, un video queda sonando.
+    async cerrar() {
+      let nota = '';
+      try {
+        await evaluar(
+          "document.querySelectorAll('video,audio').forEach((m) => { m.pause(); m.muted = true; })",
+          await mundo(),
+        );
+      } catch (e) {
+        if (senal.aborted) throw e;
+        nota = 'no se pudo pausar el audio; se cierra la pestaña igual';
+      }
+      await pestana.cerrar();
+      return { salida: nota };
+    },
     async esperar(paso) {
       const limite = Date.now() + esperaTexto;
       for (;;) {

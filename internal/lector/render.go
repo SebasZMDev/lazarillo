@@ -200,10 +200,10 @@ func (r *Renderizador) renderizarUnaVez(ctx context.Context, url string) (Descar
 
 	nav := p.Timeout(timeoutNavegacion)
 	if err := nav.Navigate(url); err != nil {
-		return Descarga{}, errorDeCarga(url, err)
+		return Descarga{}, r.tirarSiVencio(b, err, errorDeCarga(url, err))
 	}
 	if err := nav.WaitLoad(); err != nil {
-		return Descarga{}, errorDeCarga(url, err)
+		return Descarga{}, r.tirarSiVencio(b, err, errorDeCarga(url, err))
 	}
 	nav.CancelTimeout()
 
@@ -223,7 +223,8 @@ func (r *Renderizador) renderizarUnaVez(ctx context.Context, url string) (Descar
 	}
 	if err := esperarEstable(ctx, medir, intervaloEstable, topeEstable); err != nil {
 		if errors.Is(err, context.DeadlineExceeded) {
-			return Descarga{}, fmt.Errorf("la página dejó bloqueado el navegador (no respondió a tiempo): %s", url)
+			return Descarga{}, r.tirarSiVencio(b, err,
+				fmt.Errorf("la página dejó bloqueado el navegador (no respondió a tiempo): %s; prueba con navegar", url))
 		}
 		return Descarga{}, fmt.Errorf("esperar a que la página termine de pintar: %w", err)
 	}
@@ -240,6 +241,15 @@ func (r *Renderizador) renderizarUnaVez(ctx context.Context, url string) (Descar
 	return Descarga{URLFinal: final, ContentType: "text/html", Cuerpo: html}, nil
 }
 
+// tirarSiVencio descarta el Chrome oculto cuando un plazo venció: una página que
+// lo dejó ocupado seguiría ocupándolo en la lectura siguiente. Devuelve final.
+func (r *Renderizador) tirarSiVencio(b *rod.Browser, original, final error) error {
+	if errors.Is(original, context.DeadlineExceeded) {
+		r.descartar(b)
+	}
+	return final
+}
+
 // evalConLimite ejecuta JavaScript en la página con un tiempo máximo propio.
 func evalConLimite(p *rod.Page, js string) (*proto.RuntimeRemoteObject, error) {
 	q := p.Timeout(timeoutEval)
@@ -251,7 +261,7 @@ func errorDeCarga(url string, err error) error {
 	if errors.Is(err, context.DeadlineExceeded) {
 		// Puede ser una página lenta o un JavaScript que dejó bloqueado el
 		// navegador antes del evento load: desde aquí no se distinguen.
-		return fmt.Errorf("la página no terminó de cargar en Chrome a tiempo (es muy lenta o dejó bloqueado el navegador): %s", url)
+		return fmt.Errorf("la página no terminó de cargar en Chrome a tiempo (es muy lenta o dejó bloqueado el navegador); prueba con navegar: %s", url)
 	}
 	return fmt.Errorf("cargar %s en Chrome: %w", url, err)
 }

@@ -18,7 +18,7 @@ type EntradaLeer struct {
 	ForzarRender bool   `json:"forzar_render,omitempty" jsonschema:"usar Chrome aunque la descarga simple traiga texto"`
 }
 
-const descripcionLeer = "Lee una página web pública y devuelve su contenido principal en Markdown. Ejecuta JavaScript si la página llega vacía; si trae solo la portada o falta contenido, repite con forzar_render."
+const descripcionLeer = "Lee una página web pública y devuelve su contenido principal en Markdown. Ejecuta JavaScript si la página llega vacía; si trae solo la portada o falta contenido, repite con forzar_render (puede colgar páginas pesadas: si falla, usa navegar)."
 
 // EntradaInvestigar son los argumentos de la herramienta «investigar».
 type EntradaInvestigar struct {
@@ -31,7 +31,7 @@ const descripcionInvestigar = "Busca en la web y devuelve de cada fuente los pas
 
 // Nuevo crea el servidor MCP con las herramientas «leer», «investigar» y «navegar».
 func Nuevo(l *lector.Lector, n Navegador) *mcp.Server {
-	s := mcp.NewServer(&mcp.Implementation{Name: "lector-web", Version: "0.1.0"}, nil)
+	s := mcp.NewServer(&mcp.Implementation{Name: "lazarillo", Version: "0.1.0"}, nil)
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "leer",

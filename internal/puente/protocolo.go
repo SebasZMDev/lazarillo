@@ -19,10 +19,10 @@ package puente
 
 // Paso es una acción sobre la pestaña.
 type Paso struct {
-	Accion string `json:"accion" jsonschema:"abrir, ver, texto, captura, descargas, subir, buscar, clic, escribir, elegir, tecla o esperar"`
+	Accion string `json:"accion" jsonschema:"abrir, ver, texto, captura, descargas, subir, buscar, clic, escribir, elegir, tecla, esperar o cerrar"`
 	URL    string `json:"url,omitempty" jsonschema:"URL http o https (abrir)"`
 	Ref    string `json:"ref,omitempty" jsonschema:"referencia de ver, p. ej. e12 (clic, escribir, elegir, captura)"`
-	Texto  string `json:"texto,omitempty" jsonschema:"texto visible a buscar, esperar o sobre el que actuar"`
+	Texto  string `json:"texto,omitempty" jsonschema:"texto visible a buscar, esperar o sobre el que actuar; en texto, solo los bloques que lo mencionan"`
 	Valor  string `json:"valor,omitempty" jsonschema:"lo que se escribe o elige; en subir, el archivo; en tecla, el nombre de la tecla"`
 	Desde  int    `json:"desde,omitempty" jsonschema:"en texto: carácter desde el que seguir"`
 }

@@ -29,9 +29,9 @@ type EntradaNavegar struct {
 }
 
 const descripcionNavegar = "Maneja una pestaña del Chrome de la persona (con sus sesiones). Ejecuta los pasos en orden y para en el primer fallo. " +
-	"Acciones: abrir(url http/https) · ver (elementos usables con referencia e12) · texto(desde) (contenido en Markdown) · " +
+	"Acciones: abrir(url http/https) · ver (elementos usables con referencia e12) · texto(desde; o texto: solo los bloques que lo mencionan) (contenido en Markdown) · " +
 	"captura(ref opcional: imagen de lo visible o de un elemento) · descargas(lo bajado en esta sesión) · subir(ref o texto, valor: nombre de un archivo de la carpeta lector-web-subidas) · buscar(texto) · clic(ref o texto) · escribir(ref o texto, valor) · elegir(ref o texto, valor) · " +
-	"tecla(valor: nombre de la tecla, p. ej. Enter) · esperar(texto)."
+	"tecla(valor: nombre de la tecla, p. ej. Enter) · esperar(texto) · cerrar (pausa el audio y el video y cierra la pestaña de trabajo; solo como último paso)."
 
 const (
 	maximoTexto = 8000 // runas de Markdown por cada paso «texto»
@@ -41,7 +41,7 @@ const (
 		"No se reintentó nada; revisa la pestaña (ver) antes de repetir."
 )
 
-var acciones = []string{"abrir", "ver", "texto", "captura", "descargas", "subir", "buscar", "clic", "escribir", "elegir", "tecla", "esperar"}
+var acciones = []string{"abrir", "ver", "texto", "captura", "descargas", "subir", "buscar", "clic", "escribir", "elegir", "tecla", "esperar", "cerrar"}
 
 func agregarNavegar(s *mcp.Server, n Navegador) {
 	// Identifica a este proceso: la extensión le reserva su propia pestaña.
@@ -116,6 +116,10 @@ func validarPasos(pasos []puente.Paso) error {
 			if p.Desde < 0 {
 				return fmt.Errorf("paso %d: desde no puede ser negativo", i+1)
 			}
+		case "cerrar":
+			if i != len(pasos)-1 {
+				return fmt.Errorf("paso %d: cerrar solo puede ser el último paso", i+1)
+			}
 		}
 		if !slices.Contains(acciones, p.Accion) {
 			return fmt.Errorf("paso %d: acción desconocida %q; las válidas son: %s", i+1, p.Accion, strings.Join(acciones, " "))
@@ -152,7 +156,7 @@ func formatearNavegacion(pasos []puente.Paso, r puente.Respuesta) (string, bool)
 		sangrar(&sb, res.Salida)
 		sangrar(&sb, res.Error)
 		if res.OK && pasos[i].Accion == "texto" {
-			trozo, nota := textoDePagina(res.HTML, cmp.Or(res.URL, r.URL), pasos[i].Desde)
+			trozo, nota := textoDePagina(res.HTML, cmp.Or(res.URL, r.URL), pasos[i].Desde, pasos[i].Texto)
 			sangrar(&sb, trozo)
 			if nota != "" {
 				sb.WriteString(nota + "\n") // sin margen: es de la herramienta
@@ -181,7 +185,7 @@ func rechazoLimpio(r puente.Respuesta) bool {
 // textoDePagina convierte el HTML a Markdown y devuelve por separado el trozo
 // que empieza en la runa «desde» y la nota propia de la herramienta, para que
 // la página no pueda imitar la segunda.
-func textoDePagina(html, direccion string, desde int) (trozo, nota string) {
+func textoDePagina(html, direccion string, desde int, filtro string) (trozo, nota string) {
 	base, err := url.Parse(direccion)
 	if err != nil || base.Host == "" {
 		base = &url.URL{Scheme: "http", Host: "pagina.invalid"} // solo para enlaces relativos
@@ -190,16 +194,43 @@ func textoDePagina(html, direccion string, desde int) (trozo, nota string) {
 	if err != nil {
 		return "", "no se pudo convertir la página: " + unaLinea(err.Error())
 	}
-	runas := []rune(art.Markdown)
+	markdown := art.Markdown
+	if filtro = strings.TrimSpace(filtro); filtro != "" {
+		var hallados, total int
+		markdown, hallados, total = filtrarBloques(markdown, filtro)
+		if hallados == 0 {
+			return "", fmt.Sprintf("(ningún bloque de la página menciona %q; la página tiene %d bloques)", unaLinea(filtro), total)
+		}
+		nota = fmt.Sprintf("(solo %d de %d bloques, los que mencionan %q)", hallados, total, unaLinea(filtro))
+	}
+	runas := []rune(markdown)
 	if desde > 0 && desde >= len(runas) {
-		return "", fmt.Sprintf("(no hay más texto: la página tiene %d caracteres)", len(runas))
+		return "", strings.TrimSpace(nota + fmt.Sprintf(" (no hay más texto: son %d caracteres)", len(runas)))
 	}
 	fin := min(desde+maximoTexto, len(runas))
 	trozo = string(runas[desde:fin])
 	if fin < len(runas) {
-		nota = fmt.Sprintf("(recortado: caracteres %d a %d de %d; para seguir usa texto con desde=%d)", desde, fin, len(runas), fin)
+		nota = strings.TrimSpace(nota + fmt.Sprintf(" (recortado: caracteres %d a %d de %d; para seguir usa texto con desde=%d)", desde, fin, len(runas), fin))
 	}
 	return trozo, nota
+}
+
+// filtrarBloques deja solo los bloques de Markdown (separados por una línea en
+// blanco) que contienen el filtro, sin distinguir mayúsculas. Devuelve cuántos
+// quedaron y cuántos había.
+func filtrarBloques(markdown, filtro string) (resultado string, hallados, total int) {
+	filtro = strings.ToLower(filtro)
+	var quedan []string
+	for _, b := range strings.Split(strings.ReplaceAll(markdown, "\r\n", "\n"), "\n\n") {
+		if strings.TrimSpace(b) == "" {
+			continue
+		}
+		total++
+		if strings.Contains(strings.ToLower(b), filtro) {
+			quedan = append(quedan, b)
+		}
+	}
+	return strings.Join(quedan, "\n\n"), len(quedan), total
 }
 
 // unaLinea quita los saltos de línea y limita el largo.
